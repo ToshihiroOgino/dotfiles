@@ -30,6 +30,29 @@ vim.keymap.set("n", "<leader>fR", function()
 	Snacks.picker.recent()
 end, { desc = "Recent files" })
 vim.keymap.set("n", "<leader>e", "<Cmd>Oil<CR>", { desc = "Open parent directory" })
+
+local function yank_path(relative)
+	local path = vim.api.nvim_buf_get_name(0)
+	if vim.bo.buftype ~= "" or path == "" then
+		vim.notify("No file path", vim.log.levels.WARN)
+		return
+	end
+	if relative then
+		local rel = vim.fs.relpath(vim.fn.getcwd(), path)
+		path = rel and "./" .. rel or path
+	end
+	vim.fn.setreg("+", path)
+	vim.fn.setreg('"', path)
+	vim.notify("Copied: " .. path)
+end
+
+vim.keymap.set("n", "yp", function()
+	yank_path(true)
+end, { desc = "Yank relative path" })
+vim.keymap.set("n", "yP", function()
+	yank_path(false)
+end, { desc = "Yank absolute path" })
+
 local function run(cmd, cwd)
 	local res = vim.system(cmd, { cwd = cwd, text = true }):wait()
 	if res.code ~= 0 then
