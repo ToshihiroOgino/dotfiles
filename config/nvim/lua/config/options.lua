@@ -9,6 +9,20 @@ end
 vim.o.fileformat = "unix"
 vim.o.undofile = true
 
+function _G.visual_count()
+	local mode = vim.fn.mode()
+	if vim.g.actual_curwin ~= tostring(vim.api.nvim_get_current_win()) or not mode:match("^[vV\22]") then
+		return ""
+	end
+	local region = vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = mode })
+	return ("%d lines, %d chars  "):format(#region, vim.fn.strchars(table.concat(region)))
+end
+
+vim.o.showcmd = false
+vim.o.statusline = vim.o.statusline:gsub("%%=", function()
+	return "%=%{v:lua.visual_count()}"
+end, 1)
+
 vim.opt.diffopt:remove("inline:char")
 vim.opt.diffopt:append("inline:word")
 
