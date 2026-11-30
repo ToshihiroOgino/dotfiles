@@ -18,7 +18,18 @@ function _G.visual_count()
 	return ("%d lines, %d chars  "):format(#region, vim.fn.strchars(table.concat(region)))
 end
 
+function _G.relative_path()
+	local name = vim.api.nvim_buf_get_name(0)
+	if name == "" or vim.bo.buftype ~= "" then
+		return "%f"
+	end
+	return (vim.fn.fnamemodify(name, ":~:."):gsub("%%", "%%%%"))
+end
+
 vim.o.showcmd = false
+vim.o.statusline = vim.o.statusline:gsub("%%f", function()
+	return "%{%v:lua.relative_path()%}"
+end, 1)
 vim.o.statusline = vim.o.statusline:gsub("%%=", function()
 	return "%=%{v:lua.visual_count()}"
 end, 1)
