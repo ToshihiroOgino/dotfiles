@@ -77,6 +77,7 @@ link-wsl:
 link-sway:
 	$(LINK) config/sway "$(HOME)/.config/sway"
 	@for f in outputs workspaces; do [ -e "config/sway/$$f" ] || { : >"config/sway/$$f" && echo "create   config/sway/$$f (empty)"; }; done
+	$(LINK) config/swayidle "$(HOME)/.config/swayidle"
 
 link-pwsh:
 	@sh $(SCRIPTS)link-pwsh.sh
