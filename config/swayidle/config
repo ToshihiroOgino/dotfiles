@@ -1,4 +1,4 @@
-timeout 240 '[ "$(brightnessctl g)" -gt 10 ] && brightnessctl -s && brightnessctl set 10' resume 'brightnessctl -r'
+timeout 240 'brightnessctl -s && brightnessctl set 10' resume 'brightnessctl -r'
 timeout 300 '/usr/share/sway/scripts/lock.sh'
 timeout 600 '/usr/share/sway/scripts/kbd-backlight.sh off && swaymsg "output * power off"' resume '/usr/share/sway/scripts/kbd-backlight.sh on && swaymsg "output * power on"'
 timeout 900 '[ "$(acpi -b | grep Discharging)" != "" ] && systemctl suspend'
