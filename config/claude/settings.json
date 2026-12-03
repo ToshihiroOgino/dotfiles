@@ -83,6 +83,11 @@
       }
     ]
   },
+  "enabledPlugins": {
+    "clangd-lsp@claude-plugins-official": true,
+    "gopls-lsp@claude-plugins-official": true,
+    "tshr@tshr-skills": true
+  },
   "extraKnownMarketplaces": {
     "tshr-skills": {
       "source": {
@@ -90,11 +95,6 @@
         "repo": "ToshihiroOgino/skills"
       }
     }
-  },
-  "enabledPlugins": {
-    "clangd-lsp@claude-plugins-official": true,
-    "gopls-lsp@claude-plugins-official": true,
-    "tshr@tshr-skills": true
   },
   "outputStyle": "Concise",
   "modelSettings": {
@@ -105,10 +105,9 @@
       "effortLevel": "high"
     }
   },
-  "advisorModel": "opus",
+  "awaySummaryEnabled": false,
   "autoUpdatesChannel": "latest",
   "tui": "fullscreen",
   "theme": "dark",
-  "preferredNotifChannel": "notifications_disabled",
-  "awaySummaryEnabled": false
+  "preferredNotifChannel": "notifications_disabled"
 }
