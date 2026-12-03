@@ -29,6 +29,10 @@ end, { desc = "Recent files (cwd)" })
 vim.keymap.set("n", "<leader>fR", function()
 	Snacks.picker.recent()
 end, { desc = "Recent files" })
+vim.keymap.set("n", "<leader>ss", function()
+	local kinds = { "Function", "Method", "Constructor" }
+	Snacks.picker.lsp_symbols({ filter = { default = kinds, lua = kinds } })
+end, { desc = "Functions in file" })
 vim.keymap.set("n", "<leader>e", "<Cmd>Oil<CR>", { desc = "Open parent directory" })
 
 local function yank_path(relative)

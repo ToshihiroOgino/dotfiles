@@ -12,12 +12,13 @@ The leader key is Space.
 
 ### Find
 
-| Key          | Action       |
-| ------------ | ------------ |
-| `<leader>ff` | files        |
-| `<leader>/`  | grep         |
-| `<leader>fb` | buffers      |
-| `<leader>fr` | recent files |
+| Key          | Action                              |
+| ------------ | ----------------------------------- |
+| `<leader>ff` | files                               |
+| `<leader>/`  | grep                                |
+| `<leader>fb` | buffers                             |
+| `<leader>fr` | recent files                        |
+| `<leader>ss` | functions in the current file (LSP) |
 
 ### Files and git
 
