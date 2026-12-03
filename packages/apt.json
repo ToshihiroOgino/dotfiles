@@ -69,6 +69,7 @@
     "flatpak",
     "postgresql-client",
     "slack-desktop",
-    "zoom"
+    "zoom",
+    "openocd"
   ]
 }
