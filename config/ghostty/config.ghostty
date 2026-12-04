@@ -17,6 +17,18 @@ keybind = super+ctrl+shift+arrow_down=unbind
 keybind = super+ctrl+shift+arrow_left=unbind
 keybind = super+ctrl+shift+arrow_right=unbind
 keybind = ctrl+shift+enter=unbind
+keybind = super+d=unbind
+keybind = super+shift+d=unbind
+keybind = super+alt+arrow_up=unbind
+keybind = super+alt+arrow_down=unbind
+keybind = super+alt+arrow_left=unbind
+keybind = super+alt+arrow_right=unbind
+keybind = super+shift+enter=unbind
+keybind = super+ctrl+arrow_up=unbind
+keybind = super+ctrl+arrow_down=unbind
+keybind = super+ctrl+arrow_left=unbind
+keybind = super+ctrl+arrow_right=unbind
+keybind = super+ctrl+equal=unbind
 keybind = super+b=text:\x02
 keybind = super+s=text:\x13
 
