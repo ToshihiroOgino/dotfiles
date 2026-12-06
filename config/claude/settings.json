@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.local/bin/claude-cloud-guard",
+            "command": "$HOME/.local/libexec/dotfiles/claude-cloud-guard",
             "shell": "bash"
           }
         ]
@@ -33,7 +33,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.local/bin/claude-tmux-state start",
+            "command": "$HOME/.local/libexec/dotfiles/claude-tmux-state start",
             "shell": "bash"
           }
         ]
@@ -44,7 +44,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.local/bin/claude-tmux-state working",
+            "command": "$HOME/.local/libexec/dotfiles/claude-tmux-state working",
             "shell": "bash"
           }
         ]
@@ -55,7 +55,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.local/bin/claude-tmux-state working",
+            "command": "$HOME/.local/libexec/dotfiles/claude-tmux-state working",
             "shell": "bash"
           }
         ]
@@ -66,7 +66,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.local/bin/claude-tmux-state waiting",
+            "command": "$HOME/.local/libexec/dotfiles/claude-tmux-state waiting",
             "shell": "bash"
           }
         ]
@@ -77,7 +77,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.local/bin/claude-tmux-state done",
+            "command": "$HOME/.local/libexec/dotfiles/claude-tmux-state done",
             "shell": "bash"
           }
         ]
@@ -88,7 +88,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.local/bin/claude-tmux-state clear",
+            "command": "$HOME/.local/libexec/dotfiles/claude-tmux-state clear",
             "shell": "bash"
           }
         ]

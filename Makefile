@@ -18,7 +18,7 @@ pkgsync:
 
 claude-tmux-state:
 	"$(MAKE)" -C tools/claude-tmux-state build
-	$(LINK) tools/claude-tmux-state/claude-tmux-state$(EXE) "$(BIN)/claude-tmux-state$(EXE)"
+	$(LINK) tools/claude-tmux-state/claude-tmux-state$(EXE) "$(LIBEXEC)/claude-tmux-state$(EXE)"
 
 gpvpn:
 	$(LINK) tools/gpvpn/gpvpn "$(BIN)/gpvpn"

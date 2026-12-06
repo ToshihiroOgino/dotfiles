@@ -12,7 +12,7 @@
 ```sh
 make all             # everything below
 make link            # link all configs for this OS
-make tools           # build the tools below and link them into ~/.local/bin
+make tools           # build the tools below and link them
 make systemd-enable  # WSL only: enable systemd units
 make external        # fetch externally hosted tools and put them on PATH
 ```

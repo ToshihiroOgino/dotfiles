@@ -9,8 +9,10 @@ LINK := sh $(SCRIPTS)link.sh
 # For machine-local files: created from templates/ when missing.
 LINK_LOCAL := $(LINK) --local
 
-# Commands are linked into BIN, so configs refer to them without the repo path.
+# Commands are linked into BIN, and executables only run by configs into LIBEXEC,
+# so configs refer to them without the repo path.
 BIN := $(HOME)/.local/bin
+LIBEXEC := $(HOME)/.local/libexec/dotfiles
 
 COMMON        := git claude tmux nvim vim lazygit alacritty
 TOOLS_wsl     := $(COMMON) ghostty wsl zsh
@@ -28,7 +30,7 @@ link-git:
 	$(LINK) config/git "$(HOME)/.config/git"
 	@[ -e "$(HOME)/.gitconfig" ] || { : >"$(HOME)/.gitconfig" && echo "create   $(HOME)/.gitconfig (empty)"; }
 link-claude-cloud-guard:
-	$(LINK) scripts/claude-cloud-guard.sh "$(BIN)/claude-cloud-guard"
+	$(LINK) scripts/claude-cloud-guard.sh "$(LIBEXEC)/claude-cloud-guard"
 link-claude: link-claude-cloud-guard
 	$(LINK) config/claude "$(HOME)/.claude"
 link-tmux:
@@ -71,7 +73,7 @@ link-ghostty:
 # Run `make systemd-enable` once to start fcitx5.service at login.
 link-wsl:
 	$(LINK) config/wsl/zshenv "$(HOME)/.zshenv"
-	$(LINK) scripts/wsl-browser.sh "$(BIN)/wsl-browser"
+	$(LINK) scripts/wsl-browser.sh "$(LIBEXEC)/wsl-browser"
 	$(LINK) config/wsl/systemd/fcitx5.service "$(HOME)/.config/systemd/user/fcitx5.service"
 
 link-sway:
