@@ -1,6 +1,9 @@
 package main
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestNextState(t *testing.T) {
 	tests := []struct {
@@ -26,6 +29,22 @@ func TestNextState(t *testing.T) {
 		if got != tt.want || changed != tt.changed {
 			t.Errorf("nextState(%q, %q) = %q, %v; want %q, %v",
 				tt.requested, tt.status, got, changed, tt.want, tt.changed)
+		}
+	}
+}
+
+func TestParseSessionID(t *testing.T) {
+	tests := []struct {
+		input string
+		want  string
+	}{
+		{`{"session_id":"abc-123","cwd":"/tmp"}`, "abc-123"},
+		{`{"cwd":"/tmp"}`, ""},
+		{"", ""},
+	}
+	for _, tt := range tests {
+		if got := parseSessionID(strings.NewReader(tt.input)); got != tt.want {
+			t.Errorf("parseSessionID(%q) = %q, want %q", tt.input, got, tt.want)
 		}
 	}
 }

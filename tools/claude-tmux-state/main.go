@@ -7,7 +7,9 @@
 package main
 
 import (
+	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"runtime"
@@ -56,6 +58,26 @@ func nextState(requested string, current paneStatus) (string, bool) {
 	return requested, true
 }
 
+func parseSessionID(r io.Reader) string {
+	var input struct {
+		SessionID string `json:"session_id"`
+	}
+	if err := json.NewDecoder(r).Decode(&input); err != nil {
+		return ""
+	}
+	return input.SessionID
+}
+
+func readSessionID(requested string) string {
+	if requested == "seen" {
+		return ""
+	}
+	if info, err := os.Stdin.Stat(); err != nil || info.Mode()&os.ModeCharDevice != 0 {
+		return ""
+	}
+	return parseSessionID(os.Stdin)
+}
+
 func findTmux() (string, error) {
 	names := []string{"tmux"}
 	if runtime.GOOS == "windows" {
@@ -71,7 +93,7 @@ func findTmux() (string, error) {
 	return "", err
 }
 
-func run(requested, pane string) error {
+func run(requested, pane, sessionID string) error {
 	if _, ok := icons[requested]; !ok && requested != "start" && requested != "clear" {
 		return fmt.Errorf("unknown state %q", requested)
 	}
@@ -90,7 +112,16 @@ func run(requested, pane string) error {
 		if err := set("set", "-pu", "-t", pane, "@claude"); err != nil {
 			return err
 		}
+		if err := set("set", "-pu", "-t", pane, "@claude_session"); err != nil {
+			return err
+		}
 		return set("set", "-pu", "-t", pane, "@claude_icon")
+	}
+
+	if sessionID != "" {
+		if err := set("set", "-p", "-t", pane, "@claude_session", sessionID); err != nil {
+			return err
+		}
 	}
 
 	out, err := exec.Command(tmux, "display", "-p", "-t", pane,
@@ -119,7 +150,7 @@ func main() {
 	if pane == "" {
 		pane = os.Getenv("TMUX_PANE")
 	}
-	if err := run(requested, pane); err != nil {
+	if err := run(requested, pane, readSessionID(requested)); err != nil {
 		fmt.Fprintln(os.Stderr, "claude-tmux-state:", err)
 		os.Exit(1)
 	}
