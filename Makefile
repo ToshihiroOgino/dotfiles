@@ -3,6 +3,7 @@
 include scripts/env.mk
 include scripts/link.mk
 
+all: export UPDATE := 1
 all: tools link external systemd-enable
 
 .PHONY: all pkgsync claude-tmux-state gpvpn systemd-enable external nvim tree-sitter gitleaks omz omz-plugins gitstatus claude mise tpm ppm
