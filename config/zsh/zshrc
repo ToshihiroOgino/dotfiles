@@ -4,8 +4,9 @@ _pkgsync_zsh="$PKGSYNC_ROOT/tools/pkgsync/pkgsync.zsh"
 
 fpath=("${${(%):-%x}:A:h}/completions" $fpath)
 
-export PATH="$HOME/.cargo/bin:$HOME/.local/bin:$HOME/go/bin:$PATH"
-export CMAKE_GENERATOR=Ninja
+typeset -U path PATH
+path=("$HOME/.cargo/bin" "$HOME/.local/bin" "$HOME/go/bin" $path)
+export CMAKE_GENERATOR="Ninja"
 export BAT_PAGER="less -RF --mouse"
 export GH_EDITOR="nvim"
 
@@ -66,8 +67,6 @@ fi
 alias v=nvim
 alias gcm=which
 (( $+commands[bat] )) || alias bat=batcat
-
-unalias rm 2>/dev/null
 
 if [[ $OSTYPE == darwin* && -d /opt/homebrew/opt/trash-cli/bin ]]; then
   path=(/opt/homebrew/opt/trash-cli/bin $path)
