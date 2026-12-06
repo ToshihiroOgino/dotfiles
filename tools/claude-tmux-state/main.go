@@ -1,7 +1,7 @@
 // Command claude-tmux-state records Claude Code's state on the tmux pane so the
 // window list can show it.
 //
-//	claude-tmux-state working|waiting|done|seen|clear [pane_id]
+//	claude-tmux-state start|working|waiting|done|seen|clear [pane_id]
 //
 // States: working ◐ / waiting ○ / done ✓ (unchecked) / seen ● (checked)
 package main
@@ -16,7 +16,7 @@ import (
 
 var icons = map[string]string{
 	"working": "#[fg=colour136]◐#[fg=default]",
-	"waiting": "#[fg=colour209]○#[fg=default]",
+	"waiting": "#[fg=colour71]○#[fg=default]",
 	"done":    "#[fg=colour71]✓#[fg=default]",
 	"seen":    "#[fg=colour71]●#[fg=default]",
 }
@@ -40,6 +40,8 @@ func parseStatus(line string) paneStatus {
 
 func nextState(requested string, current paneStatus) (string, bool) {
 	switch requested {
+	case "start":
+		return "waiting", true
 	// idle notifications arrive after Stop; only a running turn can be blocked
 	case "waiting":
 		return requested, current.state == "working"
@@ -70,7 +72,7 @@ func findTmux() (string, error) {
 }
 
 func run(requested, pane string) error {
-	if _, ok := icons[requested]; !ok && requested != "clear" {
+	if _, ok := icons[requested]; !ok && requested != "start" && requested != "clear" {
 		return fmt.Errorf("unknown state %q", requested)
 	}
 	if pane == "" {

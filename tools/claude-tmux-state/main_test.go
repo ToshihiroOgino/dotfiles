@@ -9,6 +9,8 @@ func TestNextState(t *testing.T) {
 		want      string
 		changed   bool
 	}{
+		{"start", "1|1|1|", "waiting", true},
+		{"start", "0|0|1|done", "waiting", true},
 		{"working", "0|0|1|", "working", true},
 		{"waiting", "0|0|1|working", "waiting", true},
 		{"waiting", "0|0|1|done", "waiting", false},
