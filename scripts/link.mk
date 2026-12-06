@@ -22,7 +22,7 @@ TOOLS_windows := $(COMMON) psmux pwsh
 
 ALL_TOOLS := $(sort $(TOOLS_wsl) $(TOOLS_linux) $(TOOLS_mac) $(TOOLS_windows))
 
-.PHONY: link link-claude-cloud-guard $(addprefix link-,$(ALL_TOOLS))
+.PHONY: link link-claude-cloud-guard link-tmux-resurrect-prune $(addprefix link-,$(ALL_TOOLS))
 
 link: $(addprefix link-,$(TOOLS_$(PLATFORM)))
 
@@ -33,7 +33,9 @@ link-claude-cloud-guard:
 	$(LINK) scripts/claude-cloud-guard.sh "$(LIBEXEC)/claude-cloud-guard"
 link-claude: link-claude-cloud-guard
 	$(LINK) config/claude "$(HOME)/.claude"
-link-tmux:
+link-tmux-resurrect-prune:
+	$(LINK) scripts/tmux-resurrect-prune.sh "$(LIBEXEC)/tmux-resurrect-prune"
+link-tmux: link-tmux-resurrect-prune
 	$(LINK) config/tmux/common.conf "$(HOME)/.tmux.common.conf"
 	$(LINK) config/tmux/tmux.conf "$(HOME)/.tmux.conf"
 	$(LINK_LOCAL) config/tmux/tmux.local.conf "$(HOME)/.tmux.local.conf"
