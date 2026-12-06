@@ -4,8 +4,9 @@ _pkgsync_zsh="$PKGSYNC_ROOT/tools/pkgsync/pkgsync.zsh"
 
 fpath=("${${(%):-%x}:A:h}/completions" $fpath)
 
-typeset -U path PATH
+typeset -U path PATH fpath
 path=("$HOME/.cargo/bin" "$HOME/.local/bin" "$HOME/go/bin" $path)
+(( $+commands[mise] )) && eval "$(mise activate zsh)"
 export CMAKE_GENERATOR="Ninja"
 export BAT_PAGER="less -RF --mouse"
 export GH_EDITOR="nvim"
@@ -26,6 +27,12 @@ if [[ -e "$HOME/.oh-my-zsh" ]]; then
   )
   zstyle ':omz:update' mode auto
   source $ZSH/oh-my-zsh.sh
+else
+  HISTFILE=${HISTFILE:-$HOME/.zsh_history}
+  HISTSIZE=50000
+  SAVEHIST=10000
+  setopt extended_history hist_expire_dups_first hist_ignore_dups hist_ignore_space share_history
+  autoload -Uz compinit && compinit
 fi
 
 if [[ -t 0 ]]; then
@@ -77,7 +84,5 @@ if (( $+commands[trash] )); then
 else
   print -u2 "warning: trash-cli not found, rm deletes permanently"
 fi
-
-(( $+commands[mise] )) && eval "$(mise activate zsh)"
 
 [[ -r ~/.local.zshrc ]] && source ~/.local.zshrc
