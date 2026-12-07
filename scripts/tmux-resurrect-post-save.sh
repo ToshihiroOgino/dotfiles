@@ -16,7 +16,15 @@ tmux list-panes -a -F "#{session_name}$tab#{window_index}$tab#{pane_index}$tab#{
     { print }
   ' - "$file" second=1 "$file" >"$tmp"
 
-if ! grep -q '^pane' "$tmp" && [ -e "$last" ]; then
-  cat "$last" >"$tmp"
+count_panes() { grep -c '^pane' "$1" || true; }
+
+if [ -e "$last" ]; then
+  new_panes=$(count_panes "$tmp")
+  start=$(tmux display-message -p '#{start_time}' || date +%s)
+  uptime=$(( $(date +%s) - start ))
+  if [ "$new_panes" -eq 0 ] ||
+    { [ "$uptime" -lt 600 ] && [ "$new_panes" -lt "$(count_panes "$last")" ]; }; then
+    cat "$last" >"$tmp"
+  fi
 fi
 mv "$tmp" "$file"
