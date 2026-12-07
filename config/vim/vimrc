@@ -11,6 +11,8 @@ set nobackup
 set nowritebackup
 set scrolloff=5
 set confirm
+set ignorecase
+set smartcase
 set whichwrap+=h,l,<,>,[,]
 set spelllang=en,cjk
 set list
