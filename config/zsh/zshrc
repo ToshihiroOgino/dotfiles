@@ -74,6 +74,8 @@ fi
 alias v=nvim
 alias gcm=which
 (( $+commands[bat] )) || alias bat=batcat
+alias c=claude
+alias cr="claude --resume"
 
 if [[ $OSTYPE == darwin* && -d /opt/homebrew/opt/trash-cli/bin ]]; then
   path=(/opt/homebrew/opt/trash-cli/bin $path)
