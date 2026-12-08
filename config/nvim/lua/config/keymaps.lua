@@ -35,15 +35,27 @@ vim.keymap.set("n", "<leader>ss", function()
 end, { desc = "Functions in file" })
 vim.keymap.set("n", "<leader>e", "<Cmd>Oil<CR>", { desc = "Open parent directory" })
 
-local function yank_path(relative)
+local function current_path()
+	if vim.bo.filetype == "oil" then
+		local oil = require("oil")
+		local dir, entry = oil.get_current_dir(), oil.get_cursor_entry()
+		return dir and entry and vim.fs.normalize(dir .. entry.name, { expand_env = false })
+	end
 	local path = vim.api.nvim_buf_get_name(0)
-	if vim.bo.buftype ~= "" or path == "" then
+	return vim.bo.buftype == "" and path ~= "" and path
+end
+
+local function yank_path(relative)
+	local path = current_path()
+	if not path then
 		vim.notify("No file path", vim.log.levels.WARN)
 		return
 	end
 	if relative then
 		local rel = vim.fs.relpath(vim.fn.getcwd(), path)
-		path = rel and "./" .. rel or path
+		if rel then
+			path = rel == "." and rel or "./" .. rel
+		end
 	end
 	vim.fn.setreg("+", path)
 	vim.fn.setreg('"', path)
