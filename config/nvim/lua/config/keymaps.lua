@@ -33,7 +33,21 @@ vim.keymap.set("n", "<leader>ss", function()
 	local kinds = { "Function", "Method", "Constructor" }
 	Snacks.picker.lsp_symbols({ filter = { default = kinds, lua = kinds } })
 end, { desc = "Functions in file" })
-vim.keymap.set("n", "<leader>e", "<Cmd>Oil<CR>", { desc = "Open parent directory" })
+local last_oil_dir
+vim.api.nvim_create_autocmd("User", {
+	pattern = "OilEnter",
+	callback = function(args)
+		last_oil_dir = require("oil").get_current_dir(args.data.buf) or last_oil_dir
+	end,
+})
+vim.keymap.set("n", "<leader>e", function()
+	local is_empty = vim.bo.buftype == "" and vim.api.nvim_buf_get_name(0) == "" and not vim.bo.modified
+	if is_empty and last_oil_dir then
+		require("oil").open(last_oil_dir)
+	else
+		require("oil").open()
+	end
+end, { desc = "Open parent directory" })
 
 local function current_path()
 	if vim.bo.filetype == "oil" then
