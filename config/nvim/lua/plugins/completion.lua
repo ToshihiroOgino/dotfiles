@@ -32,6 +32,16 @@ local function setup_native()
 	end, { desc = "Toggle completion" })
 end
 
+local function path_base(context)
+	local before = context.line:sub(1, context.cursor[2])
+	if before:match("%.%.?/[^%s\"']*$") then
+		return vim.fn.expand(("#%d:p:h"):format(context.bufnr))
+	end
+	local file = vim.api.nvim_buf_get_name(context.bufnr)
+	local cwd = vim.fn.getcwd()
+	return vim.fs.relpath(cwd, file) and vim.fs.root(cwd, ".git") or vim.fs.root(context.bufnr, ".git") or cwd
+end
+
 local function setup_blink()
 	require("blink.cmp").setup({
 		enabled = function()
@@ -55,6 +65,11 @@ local function setup_blink()
 		completion = {
 			list = { selection = { preselect = false, auto_insert = false } },
 			documentation = { auto_show = true },
+		},
+		sources = {
+			providers = {
+				path = { opts = { ignore_root_slash = true, get_cwd = path_base } },
+			},
 		},
 	})
 	vim.lsp.config("*", { capabilities = require("blink.cmp").get_lsp_capabilities() })
