@@ -36,3 +36,21 @@ require("snacks").setup({
 		},
 	},
 })
+
+vim.api.nvim_create_user_command("ReloadSnacksPreview", function()
+	Snacks.image.doc.hover_close()
+	Snacks.image.placement.clean()
+	Snacks.image.image.clear()
+	vim.fn.delete(Snacks.image.config.cache, "rf")
+
+	for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+		if vim.bo[buf].filetype == "image" then
+			Snacks.image.buf.attach(buf)
+		elseif vim.b[buf].snacks_image_attached then
+			local group = "snacks.image.inline." .. buf
+			if vim.fn.exists("#" .. group) == 1 then
+				vim.api.nvim_exec_autocmds("BufWinEnter", { group = group, buffer = buf })
+			end
+		end
+	end
+end, {})
