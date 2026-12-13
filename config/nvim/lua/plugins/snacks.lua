@@ -15,6 +15,10 @@ vim.fn.mkdir(vim.fn.stdpath("cache"), "p")
 require("snacks").setup({
 	image = {
 		enabled = true,
+		doc = {
+			max_width = 40,
+			max_height = 20,
+		},
 		math = {
 			enabled = true,
 			latex = {
