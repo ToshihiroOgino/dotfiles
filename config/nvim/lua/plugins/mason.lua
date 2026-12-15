@@ -26,6 +26,8 @@ require("mason-tool-installer").setup({
 		"biome",
 		-- markdown, yaml
 		"prettier",
+		-- typst
+		"tinymist",
 		-- spell
 		"typos-lsp",
 	},
