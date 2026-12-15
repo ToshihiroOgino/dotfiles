@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -11,19 +10,20 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"go.yaml.in/yaml/v3"
 )
 
-// Tracked is packages/<mgr>.json. Repos are the extra package sources:
+// Tracked is packages/<mgr>.yaml. Repos are the extra package sources:
 // buckets (scoop), taps (brew), PPAs (apt).
 type Tracked struct {
-	Comment  string   `json:"comment,omitempty"`
-	Repos    []string `json:"repos"`
-	Packages []string `json:"packages"`
-	Ignore   []string `json:"ignore"`
+	Repos    []string `yaml:"repos"`
+	Packages []string `yaml:"packages"`
+	Ignore   []string `yaml:"ignore"`
 }
 
 func trackedPath(root string, m Manager) string {
-	return filepath.Join(root, "packages", m.Name()+".json")
+	return filepath.Join(root, "packages", m.Name()+".yaml")
 }
 
 func loadTracked(root string, m Manager) (Tracked, error) {
@@ -35,39 +35,80 @@ func loadTracked(root string, m Manager) (Tracked, error) {
 	if err != nil {
 		return t, err
 	}
-	dec := json.NewDecoder(bytes.NewReader(b))
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(&t); err != nil {
+	dec := yaml.NewDecoder(bytes.NewReader(b))
+	dec.KnownFields(true)
+	if err := dec.Decode(&t); err != nil && err != io.EOF {
 		return t, fmt.Errorf("%s: %w", trackedPath(root, m), err)
 	}
-	if _, err := dec.Token(); err != io.EOF {
-		return t, fmt.Errorf("%s: unexpected data after the JSON object", trackedPath(root, m))
+	if err := dec.Decode(new(yaml.Node)); err != io.EOF {
+		return t, fmt.Errorf("%s: unexpected data after the first document", trackedPath(root, m))
 	}
 	return t, nil
 }
 
+// saveTracked rewrites only the list items, so that comments survive.
 func saveTracked(root string, m Manager, t Tracked) error {
-	if t.Repos == nil {
-		t.Repos = []string{}
-	}
-	if t.Packages == nil {
-		t.Packages = []string{}
-	}
-	if t.Ignore == nil {
-		t.Ignore = []string{}
-	}
-	var buf bytes.Buffer
-	enc := json.NewEncoder(&buf)
-	enc.SetEscapeHTML(false)
-	enc.SetIndent("", "  ")
-	if err := enc.Encode(t); err != nil {
+	p := trackedPath(root, m)
+	b, err := os.ReadFile(p)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err
 	}
-	p := trackedPath(root, m)
+	var doc yaml.Node
+	if err := yaml.Unmarshal(b, &doc); err != nil {
+		return fmt.Errorf("%s: %w", p, err)
+	}
+	if len(doc.Content) == 0 {
+		doc.Kind = yaml.DocumentNode
+		doc.Content = []*yaml.Node{{Kind: yaml.MappingNode}}
+	}
+	setList(doc.Content[0], "repos", t.Repos)
+	setList(doc.Content[0], "packages", t.Packages)
+	setList(doc.Content[0], "ignore", t.Ignore)
+
+	var buf bytes.Buffer
+	enc := yaml.NewEncoder(&buf)
+	enc.SetIndent(2)
+	if err := enc.Encode(&doc); err != nil {
+		return err
+	}
+	if err := enc.Close(); err != nil {
+		return err
+	}
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		return err
 	}
 	return writeFile(p, buf.Bytes())
+}
+
+// setList sets mapping[key] to values, reusing the node of each value that is
+// already listed along with its comments.
+func setList(mapping *yaml.Node, key string, values []string) {
+	var list *yaml.Node
+	for i := 0; i+1 < len(mapping.Content); i += 2 {
+		if mapping.Content[i].Value == key {
+			list = mapping.Content[i+1]
+		}
+	}
+	if list == nil {
+		list = &yaml.Node{}
+		mapping.Content = append(mapping.Content, &yaml.Node{Kind: yaml.ScalarNode, Value: key}, list)
+	}
+	listed := map[string]*yaml.Node{}
+	for _, n := range list.Content {
+		listed[n.Value] = n
+	}
+	items := make([]*yaml.Node, len(values))
+	for i, v := range values {
+		if items[i] = listed[v]; items[i] == nil {
+			items[i] = &yaml.Node{}
+			items[i].SetString(v)
+		}
+	}
+	list.Kind, list.Tag, list.Value, list.Content = yaml.SequenceNode, "!!seq", "", items
+	list.Style = 0
+	if len(items) == 0 {
+		list.Style = yaml.FlowStyle
+	}
 }
 
 // Diff is the difference between this machine and the tracked list.

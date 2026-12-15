@@ -1,10 +1,10 @@
 // Command pkgsync compares the manually installed packages of this machine
-// with the tracked lists in packages/<mgr>.json.
+// with the tracked lists in packages/<mgr>.yaml.
 //
-//	pkgsync init     create an empty packages/<mgr>.json for every supported manager that has none
+//	pkgsync init     create an empty packages/<mgr>.yaml for every supported manager that has none
 //	pkgsync [diff]   print the difference and refresh packages/pending/
 //	                 (--throttle: skip if the last successful run is under 5 minutes old)
-//	pkgsync apply    add new and drop removed packages in packages/<mgr>.json
+//	pkgsync apply    add new and drop removed packages in packages/<mgr>.yaml
 //	pkgsync disable-prompt  stop the shell prompt from running pkgsync and showing the summary
 //	pkgsync enable-prompt   undo disable-prompt
 //	pkgsync help     show the usage
@@ -20,12 +20,12 @@ import (
 	"path/filepath"
 )
 
-const helpText = `pkgsync compares installed packages with packages/<mgr>.json.
+const helpText = `pkgsync compares installed packages with packages/<mgr>.yaml.
 
 usage: pkgsync [command]
 
 commands:
-  init   create an empty packages/<mgr>.json for every supported manager that has none
+  init   create an empty packages/<mgr>.yaml for every supported manager that has none
   diff   show the difference, and install commands for what is missing here (default);
          also refreshes packages/pending/
          diff --throttle does nothing if the last successful run is under 5 minutes old

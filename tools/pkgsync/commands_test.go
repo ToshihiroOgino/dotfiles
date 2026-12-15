@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"compress/gzip"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -14,6 +13,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"go.yaml.in/yaml/v3"
 )
 
 const (
@@ -80,8 +81,8 @@ func aptCmds() map[string]string {
 
 func writeTracked(t *testing.T, root, mgr string, tr Tracked) {
 	t.Helper()
-	b, _ := json.Marshal(tr)
-	p := filepath.Join(root, "packages", mgr+".json")
+	b, _ := yaml.Marshal(tr)
+	p := filepath.Join(root, "packages", mgr+".yaml")
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -92,12 +93,12 @@ func writeTracked(t *testing.T, root, mgr string, tr Tracked) {
 
 func readTracked(t *testing.T, root, mgr string) Tracked {
 	t.Helper()
-	b, err := os.ReadFile(filepath.Join(root, "packages", mgr+".json"))
+	b, err := os.ReadFile(filepath.Join(root, "packages", mgr+".yaml"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	var tr Tracked
-	if err := json.Unmarshal(b, &tr); err != nil {
+	if err := yaml.Unmarshal(b, &tr); err != nil {
 		t.Fatal(err)
 	}
 	return tr
@@ -182,7 +183,6 @@ func TestApplyAddsAndDropsAndClearsPending(t *testing.T) {
 	root := t.TempDir()
 	useFake(t, []Manager{apt{}}, aptCmds())
 	writeTracked(t, root, "apt", Tracked{
-		Comment:  "keep me",
 		Packages: []string{"bash", "old"},
 		Ignore:   []string{"lib*", "!libfoo"},
 	})
@@ -202,8 +202,8 @@ func TestApplyAddsAndDropsAndClearsPending(t *testing.T) {
 	if want := []string{"bash", "bat", "libfoo", "zsh"}; !reflect.DeepEqual(tr.Packages, want) {
 		t.Errorf("Packages = %q, want %q", tr.Packages, want)
 	}
-	if tr.Comment != "keep me" || !reflect.DeepEqual(tr.Ignore, []string{"lib*", "!libfoo"}) {
-		t.Errorf("comment/ignore lost: %+v", tr)
+	if !reflect.DeepEqual(tr.Ignore, []string{"lib*", "!libfoo"}) {
+		t.Errorf("ignore lost: %+v", tr)
 	}
 	if tr.Repos == nil || len(tr.Repos) != 0 {
 		t.Errorf("apt must get an empty repos list: %v", tr.Repos)
@@ -426,8 +426,8 @@ func TestApplyFailsWhileLocked(t *testing.T) {
 	if err := cmdApply(root); !errors.Is(err, errLocked) {
 		t.Fatalf("err = %v, want errLocked", err)
 	}
-	if _, err := os.Stat(filepath.Join(root, "packages", "apt.json")); err == nil {
-		t.Error("apt.json written while locked")
+	if _, err := os.Stat(filepath.Join(root, "packages", "apt.yaml")); err == nil {
+		t.Error("apt.yaml written while locked")
 	}
 	for _, throttle := range []bool{false, true} {
 		if err := cmdDiff(root, throttle); !errors.Is(err, errLocked) {
@@ -496,11 +496,11 @@ func TestInit(t *testing.T) {
 		}
 		return string(b)
 	}
-	if got, want := read("apt.json"), "{\n  \"repos\": [],\n  \"packages\": [],\n  \"ignore\": []\n}\n"; got != want {
-		t.Errorf("apt.json = %q, want %q", got, want)
+	if got, want := read("apt.yaml"), "repos: []\npackages: []\nignore: []\n"; got != want {
+		t.Errorf("apt.yaml = %q, want %q", got, want)
 	}
-	if got, want := read("scoop.json"), "{\n  \"repos\": [],\n  \"packages\": [],\n  \"ignore\": []\n}\n"; got != want {
-		t.Errorf("scoop.json = %q, want %q", got, want)
+	if got, want := read("scoop.yaml"), "repos: []\npackages: []\nignore: []\n"; got != want {
+		t.Errorf("scoop.yaml = %q, want %q", got, want)
 	}
 
 	// An existing file is never overwritten.
@@ -509,7 +509,7 @@ func TestInit(t *testing.T) {
 		t.Fatal(err)
 	}
 	if got := readTracked(t, root, "apt").Packages; !reflect.DeepEqual(got, []string{"keep"}) {
-		t.Errorf("apt.json was overwritten: %q", got)
+		t.Errorf("apt.yaml was overwritten: %q", got)
 	}
 	// init runs no package manager command.
 }
@@ -532,15 +532,15 @@ func TestTrackedButExternalIsNotRemoved(t *testing.T) {
 
 func TestLoadTrackedRejectsTrailingData(t *testing.T) {
 	root := t.TempDir()
-	p := filepath.Join(root, "packages", "apt.json")
+	p := filepath.Join(root, "packages", "apt.yaml")
 	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(p, []byte(`{"packages":["a"]}{"packages":["b"]}`), 0o644); err != nil {
+	if err := os.WriteFile(p, []byte("packages: [a]\n---\npackages: [b]\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := loadTracked(root, apt{}); err == nil {
-		t.Fatal("two concatenated objects were accepted")
+		t.Fatal("two documents were accepted")
 	}
 }
 
@@ -556,38 +556,48 @@ func TestResolveRoot(t *testing.T) {
 	}
 }
 
-func TestCommentIsOptionalAndKept(t *testing.T) {
+func TestSaveTrackedKeepsComments(t *testing.T) {
 	root := t.TempDir()
-	p := filepath.Join(root, "packages", "apt.json")
+	p := filepath.Join(root, "packages", "apt.yaml")
 	os.MkdirAll(filepath.Dir(p), 0o755)
-
-	// With and without the key, the file loads and the comment never matters.
-	for _, in := range []string{
-		`{"packages":["a"],"ignore":[]}`,
-		`{"comment":"","packages":["a"],"ignore":[]}`,
-		`{"comment":"note","packages":["a"],"ignore":[]}`,
-	} {
-		if err := os.WriteFile(p, []byte(in), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		tr, err := loadTracked(root, apt{})
-		if err != nil || !reflect.DeepEqual(tr.Packages, []string{"a"}) {
-			t.Errorf("%s: %+v, %v", in, tr, err)
-		}
-	}
-
-	// A comment is written back only when it is not empty.
-	if err := saveTracked(root, apt{}, Tracked{}); err != nil {
+	in := `# header
+repos: []
+packages:
+  # about bat
+  - bat
+  - old # about old
+  - zsh # about zsh
+ignore:
+  # about lib
+  - lib*
+  - "!lib*-dev"
+`
+	if err := os.WriteFile(p, []byte(in), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if b, _ := os.ReadFile(p); strings.Contains(string(b), "comment") {
-		t.Errorf("empty comment was written: %s", b)
-	}
-	if err := saveTracked(root, apt{}, Tracked{Comment: "note"}); err != nil {
+	tr, err := loadTracked(root, apt{})
+	if err != nil {
 		t.Fatal(err)
 	}
-	if b, _ := os.ReadFile(p); !strings.Contains(string(b), `"comment": "note"`) {
-		t.Errorf("comment lost: %s", b)
+	tr.Packages = []string{"bat", "git", "zsh"}
+	if err := saveTracked(root, apt{}, tr); err != nil {
+		t.Fatal(err)
+	}
+	want := strings.Replace(in, "old # about old", "git", 1)
+	if b, _ := os.ReadFile(p); string(b) != want {
+		t.Errorf("apt.yaml = %q, want %q", b, want)
+	}
+}
+
+func TestLoadTrackedRejectsUnknownKey(t *testing.T) {
+	root := t.TempDir()
+	p := filepath.Join(root, "packages", "apt.yaml")
+	os.MkdirAll(filepath.Dir(p), 0o755)
+	if err := os.WriteFile(p, []byte("package: [a]\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := loadTracked(root, apt{}); err == nil {
+		t.Fatal("unknown key was accepted")
 	}
 }
 
