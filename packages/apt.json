@@ -7,6 +7,7 @@
     "bat",
     "build-essential",
     "clang-format",
+    "cloudflare-warp",
     "cmake",
     "eza",
     "fcitx5",
