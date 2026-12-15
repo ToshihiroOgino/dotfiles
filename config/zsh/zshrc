@@ -71,6 +71,17 @@ if [[ -t 0 ]]; then
 %B$%b '
 fi
 
+bg-last-job() {
+  if [[ -z $BUFFER ]]; then
+    BUFFER=bg
+    zle accept-line
+  else
+    zle push-input
+  fi
+}
+zle -N bg-last-job
+bindkey '^Z' bg-last-job
+
 alias v=nvim
 alias gcm=which
 (( $+commands[bat] )) || alias bat=batcat
