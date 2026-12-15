@@ -1,5 +1,6 @@
 font-family = "Moralerspace Neon"
 font-family = "Noto Sans Math"
+font-codepoint-map = U+3000=Noto Sans Mono CJK JP
 
 keybind = ctrl+enter=unbind
 keybind = f11=toggle_fullscreen
