@@ -30,7 +30,7 @@ func acquire(root string) (release func(), err error) {
 }
 
 // writeFile replaces path atomically, so a reader never sees a half-written
-// file. The temporary name does not end in .diff or .json.
+// file. The temporary name does not end in .diff or .yaml.
 func writeFile(path string, data []byte) error {
 	f, err := os.CreateTemp(filepath.Dir(path), "*.tmp")
 	if err != nil {

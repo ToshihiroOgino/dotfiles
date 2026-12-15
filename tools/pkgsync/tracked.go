@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -43,10 +44,14 @@ func loadTracked(root string, m Manager) (Tracked, error) {
 	if err := dec.Decode(new(yaml.Node)); err != io.EOF {
 		return t, fmt.Errorf("%s: unexpected data after the first document", trackedPath(root, m))
 	}
+	for _, xs := range [][]string{t.Repos, t.Packages, t.Ignore} {
+		if slices.Contains(xs, "") {
+			return t, fmt.Errorf(`%s: empty item (quote items that start with "!")`, trackedPath(root, m))
+		}
+	}
 	return t, nil
 }
 
-// saveTracked rewrites only the list items, so that comments survive.
 func saveTracked(root string, m Manager, t Tracked) error {
 	p := trackedPath(root, m)
 	b, err := os.ReadFile(p)
@@ -57,15 +62,21 @@ func saveTracked(root string, m Manager, t Tracked) error {
 	if err := yaml.Unmarshal(b, &doc); err != nil {
 		return fmt.Errorf("%s: %w", p, err)
 	}
+	var buf bytes.Buffer
 	if len(doc.Content) == 0 {
+		if len(b) > 0 {
+			buf.Write(append(bytes.TrimRight(b, "\n"), '\n'))
+		}
 		doc.Kind = yaml.DocumentNode
 		doc.Content = []*yaml.Node{{Kind: yaml.MappingNode}}
+	}
+	if top := doc.Content[0]; top.Kind != yaml.MappingNode {
+		top.Kind, top.Tag, top.Value = yaml.MappingNode, "!!map", ""
 	}
 	setList(doc.Content[0], "repos", t.Repos)
 	setList(doc.Content[0], "packages", t.Packages)
 	setList(doc.Content[0], "ignore", t.Ignore)
 
-	var buf bytes.Buffer
 	enc := yaml.NewEncoder(&buf)
 	enc.SetIndent(2)
 	if err := enc.Encode(&doc); err != nil {
@@ -80,22 +91,27 @@ func saveTracked(root string, m Manager, t Tracked) error {
 	return writeFile(p, buf.Bytes())
 }
 
-// setList sets mapping[key] to values, reusing the node of each value that is
-// already listed along with its comments.
 func setList(mapping *yaml.Node, key string, values []string) {
-	var list *yaml.Node
+	var name, list *yaml.Node
 	for i := 0; i+1 < len(mapping.Content); i += 2 {
 		if mapping.Content[i].Value == key {
-			list = mapping.Content[i+1]
+			name, list = mapping.Content[i], mapping.Content[i+1]
 		}
 	}
 	if list == nil {
-		list = &yaml.Node{}
-		mapping.Content = append(mapping.Content, &yaml.Node{Kind: yaml.ScalarNode, Value: key}, list)
+		name, list = &yaml.Node{Kind: yaml.ScalarNode, Value: key}, &yaml.Node{}
+		mapping.Content = append(mapping.Content, name, list)
 	}
 	listed := map[string]*yaml.Node{}
 	for _, n := range list.Content {
 		listed[n.Value] = n
+	}
+	var trailing []string
+	for i, n := range list.Content {
+		if n.FootComment != "" && (i == len(list.Content)-1 || !slices.Contains(values, n.Value)) {
+			trailing = append(trailing, n.FootComment)
+			n.FootComment = ""
+		}
 	}
 	items := make([]*yaml.Node, len(values))
 	for i, v := range values {
@@ -103,6 +119,16 @@ func setList(mapping *yaml.Node, key string, values []string) {
 			items[i] = &yaml.Node{}
 			items[i].SetString(v)
 		}
+	}
+	if len(trailing) > 0 {
+		last := name
+		if len(items) > 0 {
+			last = items[len(items)-1]
+		}
+		if last.FootComment != "" {
+			trailing = append([]string{last.FootComment}, trailing...)
+		}
+		last.FootComment = strings.Join(trailing, "\n")
 	}
 	list.Kind, list.Tag, list.Value, list.Content = yaml.SequenceNode, "!!seq", "", items
 	list.Style = 0

@@ -4,7 +4,7 @@ import (
 	"strings"
 )
 
-// caskPrefix marks casks in packages/brew.json; formulae are bare names.
+// caskPrefix marks casks in packages/brew.yaml; formulae are bare names.
 const caskPrefix = "cask:"
 
 type brew struct{}

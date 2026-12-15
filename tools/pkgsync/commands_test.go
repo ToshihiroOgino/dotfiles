@@ -601,6 +601,46 @@ func TestLoadTrackedRejectsUnknownKey(t *testing.T) {
 	}
 }
 
+func TestSaveTrackedKeepsCommentsOutsideItems(t *testing.T) {
+	for name, in := range map[string]string{
+		"comment after a removed item": "packages:\n  - old\n  # - disabled\nignore: []\n",
+		"comment after every item":     "packages:\n  - a\n  - old\n  # - disabled\nignore: []\n",
+		"comment only":                 "# - disabled\n",
+		"null document":                "# - disabled\n~\n",
+	} {
+		t.Run(name, func(t *testing.T) {
+			root := t.TempDir()
+			p := filepath.Join(root, "packages", "apt.yaml")
+			os.MkdirAll(filepath.Dir(p), 0o755)
+			if err := os.WriteFile(p, []byte(in), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if err := saveTracked(root, apt{}, Tracked{Packages: []string{"new"}}); err != nil {
+				t.Fatal(err)
+			}
+			if b, _ := os.ReadFile(p); !strings.Contains(string(b), "# - disabled") {
+				t.Errorf("comment lost: %q", b)
+			}
+			tr, err := loadTracked(root, apt{})
+			if err != nil || !reflect.DeepEqual(tr.Packages, []string{"new"}) {
+				t.Errorf("reload = %+v, %v", tr, err)
+			}
+		})
+	}
+}
+
+func TestLoadTrackedRejectsUnquotedNegation(t *testing.T) {
+	root := t.TempDir()
+	p := filepath.Join(root, "packages", "apt.yaml")
+	os.MkdirAll(filepath.Dir(p), 0o755)
+	if err := os.WriteFile(p, []byte("ignore:\n  - !libfoo\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := loadTracked(root, apt{}); err == nil {
+		t.Fatal("an unquoted ! item was accepted")
+	}
+}
+
 func TestBrewSnapshotAndHints(t *testing.T) {
 	useFake(t, nil, map[string]string{
 		"brew tap": "hashicorp/tap\n",
