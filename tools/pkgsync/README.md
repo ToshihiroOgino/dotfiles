@@ -1,6 +1,6 @@
 # pkgsync
 
-Compares the installed packages with packages/<mgr>.json.
+Compares the installed packages with packages/<mgr>.yaml.
 
 Looks for ~/dotfiles, or $PKGSYNC_ROOT if set.
 
@@ -13,7 +13,7 @@ make build
 ## Run
 
 ```sh
-./pkgsync init             # create empty packages/<mgr>.json for all managers
+./pkgsync init             # create empty packages/<mgr>.yaml for all managers
 ./pkgsync                  # show the difference and refresh packages/pending/
 ./pkgsync diff --throttle  # same, but skipped if the last successful run is under 5 min old (shell startup)
 ./pkgsync apply            # add new packages to the list and drop removed ones
@@ -27,7 +27,8 @@ with the output redirected.
 
 ## Files
 
-- `packages/<mgr>.json`: the tracked list.
+- `packages/<mgr>.yaml`: the tracked list. `apply` keeps comments; a comment above or
+  beside an item moves with it and is removed with it.
 - `packages/pending/`: written by `diff` (`apply` clears it); `summary` is shown in the prompt.
   `.lock` and `.stamp` (time of the last successful `diff`) are also kept here.
 - `log/pkgsync/<UTC time>.log`: written when a run fails. The next `pkgsync diff`

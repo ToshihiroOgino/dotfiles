@@ -1,0 +1,25 @@
+repos: []
+packages:
+  - bat
+  - cask:ghostty
+  - fd
+  - gh
+  - ghostscript
+  - ghq
+  - git
+  - go
+  - imagemagick
+  - kotlin
+  - lazygit
+  - lua
+  - ripgrep
+  - tmux
+  - trash-cli
+  - uv
+  - zsh-autosuggestions
+  - zsh-completions
+ignore:
+  - cask:font-cascadia-*
+  - cask:claude-code
+  - mysql@*
+  - hashicorp/tap

@@ -200,7 +200,7 @@ func reportLastFailure(root, stamp string) {
 	}
 }
 
-// cmdInit creates an empty packages/<mgr>.json for every supported manager
+// cmdInit creates an empty packages/<mgr>.yaml for every supported manager
 // that has none, installed here or not. Existing files are left alone.
 func cmdInit(root string) error {
 	release, err := acquire(root)
@@ -222,7 +222,7 @@ func cmdInit(root string) error {
 	return nil
 }
 
-// cmdApply writes the additions and removals to packages/<mgr>.json and
+// cmdApply writes the additions and removals to packages/<mgr>.yaml and
 // clears the manager's pending diff and warnings, so the prompt updates at
 // once; the next diff brings the warnings back if they still apply.
 func cmdApply(root string) error {

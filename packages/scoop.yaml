@@ -1,0 +1,39 @@
+repos:
+  - extras
+  - main
+packages:
+  - 7zip
+  - alacritty
+  - aria2
+  - bat
+  - cmake
+  - eza
+  - fd
+  - ffmpeg
+  - geekuninstaller
+  - gh
+  - ghq
+  - git
+  - git-filter-repo
+  - go
+  - innounp
+  - jq
+  - keepassxc
+  - lazygit
+  - lua-for-windows
+  - make
+  - microsoft-coreutils
+  - ninja
+  - psmux
+  - pwsh
+  - ripgrep
+  - rufus
+  - rustup
+  - tinygo
+  - tree-sitter
+  - vim
+  - volta
+  - vscode
+  - win32yank
+  - yt-dlp
+ignore: []
