@@ -10,6 +10,7 @@ local patterns = vim.tbl_map(vim.glob.to_lpeg, require("config.exclude"))
 require("oil").setup({
 	-- oil has its own trash for each OS (freedesktop trash, ~/.Trash, Recycle Bin), no trash-cli needed.
 	delete_to_trash = true,
+	watch_for_changes = true,
 	view_options = {
 		show_hidden = true,
 		is_always_hidden = function(name)
