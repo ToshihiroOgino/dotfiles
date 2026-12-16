@@ -5,7 +5,6 @@ packages:
   - bat
   - build-essential
   - clang-format
-  - cloudflare-warp
   - cmake
   - eza
   - fcitx5
@@ -40,6 +39,7 @@ packages:
   - tio
   - tmux
   - trash-cli
+  - unattended-upgrades
   - vim
   - zip
   - zsh
@@ -71,3 +71,4 @@ ignore:
   - zoom
   - openocd
   - tailscale*
+  - cloudflare-warp
