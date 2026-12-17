@@ -75,7 +75,7 @@ link-ghostty:
 # Run `make systemd-enable` once to start fcitx5.service at login.
 link-wsl:
 	$(LINK) config/wsl/zshenv "$(HOME)/.zshenv"
-	$(LINK) scripts/wsl-browser.sh "$(LIBEXEC)/wsl-browser"
+	$(LINK) scripts/wsl-browser.sh "$(BIN)/wsl-browser"
 	$(LINK) config/wsl/systemd/fcitx5.service "$(HOME)/.config/systemd/user/fcitx5.service"
 
 link-sway:

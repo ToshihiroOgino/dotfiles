@@ -11,5 +11,5 @@ export EGL_LOG_LEVEL=fatal
 export GALLIUM_DRIVER=d3d12
 
 # Open URLs in the Windows default browser (xdg-open / gh honor $BROWSER)
-export BROWSER="$HOME/.local/libexec/dotfiles/wsl-browser"
+export BROWSER=wsl-browser
 . "$HOME/.cargo/env"
