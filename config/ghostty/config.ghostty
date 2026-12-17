@@ -1,4 +1,4 @@
-font-family = "IPAGothic"
+# font-family = "IPAGothic"
 font-family = "Moralerspace Neon"
 font-family = "Noto Sans Math"
 font-codepoint-map = U+3000-U+30FF,U+3400-U+4DBF,U+4E00-U+9FFF,U+F900-U+FAFF,U+FF00-U+FFEF=IPAGothic
