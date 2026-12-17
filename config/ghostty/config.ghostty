@@ -1,7 +1,18 @@
 # font-family = "IPAGothic"
 font-family = "Moralerspace Neon"
+# font-family = "Moralerspace Argon"
+# font-family = "Moralerspace Xenon"
 font-family = "Noto Sans Math"
-font-codepoint-map = U+3000-U+30FF,U+3400-U+4DBF,U+4E00-U+9FFF,U+F900-U+FAFF,U+FF00-U+FFEF=IPAGothic
+# Wide Space
+font-codepoint-map = U+3000=IPAGothic
+# CJK Punctuation
+font-codepoint-map = U+3001-U+303F=IPAGothic
+# Hiragana, Katakana
+font-codepoint-map = U+3040-U+30FF=IPAGothic
+# Kanji
+font-codepoint-map = U+3400-U+4DBF,U+4E00-U+9FFF,U+F900-U+FAFF=IPAGothic
+# Fullwidth Forms
+font-codepoint-map = U+FF00-U+FFEF=IPAGothic
 
 keybind = ctrl+enter=unbind
 keybind = f11=toggle_fullscreen
