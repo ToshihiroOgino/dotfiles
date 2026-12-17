@@ -10,6 +10,8 @@ packages:
   - fcitx5
   - fcitx5-mozc
   - fd-find
+  - fonts-noto-cjk
+  - fonts-noto-cjk-extra
   - fonts-noto-core
   - fzf
   - gh
