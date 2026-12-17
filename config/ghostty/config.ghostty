@@ -1,6 +1,7 @@
+font-family = "IPAGothic"
 font-family = "Moralerspace Neon"
 font-family = "Noto Sans Math"
-font-codepoint-map = U+3000=Noto Sans Mono CJK JP
+font-codepoint-map = U+3000-U+30FF,U+3400-U+4DBF,U+4E00-U+9FFF,U+F900-U+FAFF,U+FF00-U+FFEF=IPAGothic
 
 keybind = ctrl+enter=unbind
 keybind = f11=toggle_fullscreen
@@ -30,6 +31,8 @@ keybind = super+ctrl+arrow_down=unbind
 keybind = super+ctrl+arrow_left=unbind
 keybind = super+ctrl+arrow_right=unbind
 keybind = super+ctrl+equal=unbind
+keybind = ctrl+tab=unbind
+keybind = ctrl+shift+tab=unbind
 keybind = super+b=text:\x02
 keybind = super+s=text:\x13
 
