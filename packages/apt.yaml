@@ -41,6 +41,7 @@ packages:
   - trash-cli
   - unattended-upgrades
   - vim
+  - zathura
   - zip
   - zsh
 ignore:
