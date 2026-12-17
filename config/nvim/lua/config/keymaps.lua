@@ -211,6 +211,9 @@ vim.keymap.set("n", "<leader>cx", function()
 	require("treesitter-context").go_to_context(vim.v.count1)
 end, { desc = "Go to context" })
 
+vim.keymap.set("n", "<C-Tab>", "<Cmd>bnext<CR>", { desc = "Next buffer" })
+vim.keymap.set("n", "<C-S-Tab>", "<Cmd>bprevious<CR>", { desc = "Previous buffer" })
+
 -- buffers: close without breaking the window layout (snacks bufdelete)
 vim.keymap.set("n", "<leader>bd", function()
 	Snacks.bufdelete()
