@@ -41,7 +41,7 @@ up)
 	mkdir -p "$(dirname "$log")"
 	: >"$log"
 	# sudo stays in the foreground for the password; only gpclient detaches.
-	sudo env "$@" sh -c 'nohup gpclient connect "$1" >>"$2" 2>&1 </dev/null &' sh "$p" "$log"
+	sudo env "$@" sh -c 'nohup gpclient connect --as-gateway --mtu 1300 "$1" >>"$2" 2>&1 </dev/null &' sh "$p" "$log"
 	echo "gpvpn: connecting to $p in the background (log: $log)"
 	;;
 down) exec sudo gpclient disconnect ;;
