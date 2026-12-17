@@ -33,6 +33,7 @@ link-claude-cloud-guard:
 	$(LINK) scripts/claude-cloud-guard.sh "$(LIBEXEC)/claude-cloud-guard"
 link-claude: link-claude-cloud-guard
 	$(LINK) config/claude "$(HOME)/.claude"
+	$(LINK) config/tshr-skills/review-points.md "$(HOME)/.local/share/tshr-skills/review-points.md"
 link-tmux-resurrect-post-save:
 	$(LINK) scripts/tmux-resurrect-post-save.sh "$(LIBEXEC)/tmux-resurrect-post-save"
 link-tmux: link-tmux-resurrect-post-save
