@@ -13,7 +13,7 @@
       "Bash(git push* +*)"
     ]
   },
-  "model": "sonnet",
+  "model": "opus",
   "hooks": {
     "PreToolUse": [
       {
