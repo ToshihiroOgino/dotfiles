@@ -24,6 +24,7 @@ require("nvim-treesitter").install({
 	"make",
 	"regex",
 	"latex",
+	"typst",
 })
 
 -- Highlighting is provided by nvim; start it per buffer (ignored when no parser exists).
