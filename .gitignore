@@ -10,3 +10,5 @@
 
 # Machine-local VPN portal (made from tools/gpvpn/templates/).
 /tools/gpvpn/gpvpn.conf
+
+/.skills.json
