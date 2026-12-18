@@ -3,6 +3,7 @@ repos:
 packages:
   - avahi-daemon
   - bat
+  - bind9-dnsutils
   - build-essential
   - clang-format
   - cmake
@@ -21,6 +22,7 @@ packages:
   - globalprotect-openconnect
   - golang
   - imagemagick
+  - iputils-tracepath
   - jq
   - lazygit
   - librsvg2-bin
@@ -28,21 +30,26 @@ packages:
   - lua5.5
   - make
   - mesa-utils
+  - mtr-tiny
   - ninja-build
+  - nmap
   - npm
   - python3-pip
   - python3-venv
   - rclone
   - ripgrep
+  - tcpdump
   - texlive-lang-japanese
   - texlive-latex-base
   - texlive-latex-extra
   - texlive-luatex
   - tio
   - tmux
+  - traceroute
   - trash-cli
   - unattended-upgrades
   - vim
+  - whois
   - zathura
   - zip
   - zsh
