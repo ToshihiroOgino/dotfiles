@@ -18,5 +18,6 @@ return {
 	".idea",
 	"Thumbs.db",
 	"desktop.ini",
+	"*:Zone.Identifier",
 	"*.pyc",
 }
