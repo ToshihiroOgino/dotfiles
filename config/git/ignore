@@ -1,6 +1,11 @@
 .venv/
 *.code-workspace
+
+*:Zone.Identifier
+desktop.ini
+
 .DS_Store
+
 *.local.*
 .history/
 .local/
