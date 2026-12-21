@@ -19,6 +19,7 @@ The leader key is Space.
 | `<leader>fb` | buffers                             |
 | `<leader>fr` | recent files                        |
 | `<leader>ss` | functions in the current file (LSP) |
+| `<M-i>`      | toggle gitignored files (in picker) |
 
 ### Files and git
 
