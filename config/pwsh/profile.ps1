@@ -14,10 +14,11 @@ $env:PKGSYNC_ROOT ??= Split-Path (Split-Path (Split-Path ($profileFile.LinkTarge
 $pkgsyncPs1 = Join-Path $env:PKGSYNC_ROOT 'tools\pkgsync\pkgsync.ps1'
 if (Test-Path $pkgsyncPs1) { . $pkgsyncPs1 }
 
-# Import-Module yarn-completion
-# Import-Module posh-git
-
 Set-Alias -Name v -Value nvim
+Set-Alias -Name c -Value claude
+function cr { claude --resume @args }
+Remove-Alias -Name gcm -Force -ErrorAction SilentlyContinue
+function gcm { Get-Command @args | Format-Table -AutoSize -Wrap }
 
 function reload {
   & $PROFILE.CurrentUserAllHosts
