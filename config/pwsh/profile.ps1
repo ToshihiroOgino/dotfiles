@@ -1,3 +1,32 @@
+function global:prompt {
+  $lastExit = $global:LASTEXITCODE
+  $path = $PWD.ProviderPath
+  if ($path.StartsWith($HOME, [StringComparison]::OrdinalIgnoreCase)) {
+    $path = '~' + $path.Substring($HOME.Length)
+  }
+  $line = "`e[38;2;104;157;106m[$($path.Replace('\', '/'))]`e[0m"
+
+  $status = git status --porcelain=v2 --branch --untracked-files=no 2>$null
+  if ($LASTEXITCODE -eq 0) {
+    $ref = ''; $sync = ''; $dirty = $false
+    foreach ($s in $status) {
+      if ($s -match '^# branch\.oid (\w{8})') { $ref = "@$($Matches[1])" }
+      elseif ($s -match '^# branch\.head (.+)$' -and $Matches[1] -ne '(detached)') { $ref = $Matches[1] }
+      elseif ($s -match '^# branch\.ab \+(\d+) -(\d+)') {
+        if ($Matches[1] -ne '0') { $sync += "↑$($Matches[1])" }
+        if ($Matches[2] -ne '0') { $sync += "↓$($Matches[2])" }
+      }
+      elseif ($s -match '^[12u] ') { $dirty = $true }
+    }
+    $mark = $dirty ? "`e[38;2;204;36;29m*`e[0m" : ''
+    $line = "$mark`e[38;2;152;151;26m[$ref$sync]`e[0m$line"
+  }
+
+  $global:LASTEXITCODE = $lastExit
+  "$line`n`e[1;38;2;235;219;178m$`e[0m "
+}
+Set-PSReadLineOption -ExtraPromptLineCount 1
+
 # Prefix a red [sudo] when running elevated.
 $isElevated = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 if ($isElevated -and "${function:prompt}" -notmatch '__basePrompt') {
