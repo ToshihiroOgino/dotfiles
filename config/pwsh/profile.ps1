@@ -43,11 +43,11 @@ $env:PKGSYNC_ROOT ??= Split-Path (Split-Path (Split-Path ($profileFile.LinkTarge
 $pkgsyncPs1 = Join-Path $env:PKGSYNC_ROOT 'tools\pkgsync\pkgsync.ps1'
 if (Test-Path $pkgsyncPs1) { . $pkgsyncPs1 }
 
-Set-Alias -Name v -Value nvim
-Set-Alias -Name c -Value claude
-function cr { claude --resume @args }
+Set-Alias -Name v -Value nvim -Scope Global
+Set-Alias -Name c -Value claude -Scope Global
+function global:cr { claude --resume @args }
 Remove-Alias -Name gcm -Force -ErrorAction SilentlyContinue
-function gcm { Get-Command @args | Format-Table -AutoSize -Wrap }
+function global:gcm { Get-Command @args | Format-Table -AutoSize -Wrap }
 
 Remove-Alias -Name rm -Force -ErrorAction SilentlyContinue
 function global:rm {
@@ -126,11 +126,11 @@ function global:rm {
   }
 }
 
-function reload {
+function global:reload {
   & $PROFILE.CurrentUserAllHosts
 }
 
-function touch {
+function global:touch {
   param (
     [string]$path
   )
