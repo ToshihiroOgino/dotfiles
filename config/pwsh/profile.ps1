@@ -49,12 +49,85 @@ function cr { claude --resume @args }
 Remove-Alias -Name gcm -Force -ErrorAction SilentlyContinue
 function gcm { Get-Command @args | Format-Table -AutoSize -Wrap }
 
-function reload {
-  & $PROFILE.CurrentUserAllHosts
+Remove-Alias -Name rm -Force -ErrorAction SilentlyContinue
+function global:rm {
+  [CmdletBinding(PositionalBinding = $false)]
+  param (
+    [Parameter(ValueFromRemainingArguments)][object[]]$__arguments,
+    [Parameter(ValueFromPipeline)][object]$__pipeline
+  )
+  begin {
+    $targets = [Collections.Generic.List[object]]::new()
+    $force = $false
+    $valid = $true
+    $writeError = {
+      param([string]$message)
+      $PSCmdlet.WriteError([Management.Automation.ErrorRecord]::new([Exception]::new("rm: $message"), 'RmFailed', 'NotSpecified', $null))
+    }
+    # Numeric-looking names keep their original text (010, 1kb) only through foreach and [string].
+    foreach ($group in $__arguments) {
+      foreach ($value in $group) {
+        $arg = $value -is [IO.FileSystemInfo] ? $value : [string]$value
+        if ($arg -is [string] -and $arg.StartsWith('-')) {
+          if ($arg -notmatch '^-(r|f|rf|fr|recurse|force)$') {
+            $valid = $false
+            & $writeError "unsupported option: $arg"
+          }
+          elseif ($arg -match '^-(f|rf|fr|force)$') { $force = $true }
+        }
+        elseif ($arg) { $targets.Add($arg) }
+      }
+    }
+  }
+  process {
+    foreach ($target in $__pipeline) { if ($target) { $targets.Add($target) } }
+  }
+  end {
+    if (-not $valid) { return }
+    $protected = (Get-Location -PSProvider FileSystem).ProviderPath, $HOME | ForEach-Object { $_.TrimEnd('\') + '\' }
+
+    # Windows drops trailing dots and spaces, so "foo." would remove "foo".
+    $unsafeName = '(^|[\\/])(?!\.{1,2}([\\/]|$))[^\\/]*[. ]([\\/]|$)'
+
+    foreach ($target in $targets) {
+      if ("$target" -match $unsafeName) {
+        & $writeError "name ends with a dot or space: $target"
+        continue
+      }
+      $items = if ($target -is [IO.FileSystemInfo]) { $target }
+      else {
+        try {
+          (Get-Item -LiteralPath $target -Force -ErrorAction Ignore) ?? (Get-Item -Path $target -ErrorAction Stop)
+        }
+        catch { if (-not $force) { & $writeError $_.Exception.Message } }
+      }
+      foreach ($item in $items) {
+        if ($item -is [IO.FileSystemInfo] -and $item.FullName -match $unsafeName) {
+          & $writeError "name ends with a dot or space: $($item.FullName)"
+          continue
+        }
+        try {
+          if ($item -is [IO.DirectoryInfo]) {
+            $prefix = $item.FullName.TrimEnd('\') + '\'
+            if (-not $item.Parent -or ($protected | Where-Object { $_.StartsWith($prefix, 'OrdinalIgnoreCase') })) {
+              & $writeError "refusing to remove: $($item.FullName)"
+              continue
+            }
+            [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteDirectory($item.FullName, 'AllDialogs', 'SendToRecycleBin')
+          }
+          elseif ($item -is [IO.FileInfo]) {
+            [Microsoft.VisualBasic.FileIO.FileSystem]::DeleteFile($item.FullName, 'AllDialogs', 'SendToRecycleBin')
+          }
+          else { & $writeError "not a file or directory: $target" }
+        }
+        catch { & $writeError "$($item.FullName): $($_.Exception.InnerException.Message ?? $_.Exception.Message)" }
+      }
+    }
+  }
 }
 
-function config {
-  code $PROFILE.CurrentUserAllHosts
+function reload {
+  & $PROFILE.CurrentUserAllHosts
 }
 
 function touch {
