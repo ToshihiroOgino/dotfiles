@@ -34,7 +34,7 @@
       "src": "https://github.com/NMAC427/guess-indent.nvim"
     },
     "imectl": {
-      "rev": "28fa3f11652013aceaec61abcddbcdb0af2fbe14",
+      "rev": "cb3cba50e3800cb1ae0104f7577be827a34a409f",
       "src": "https://github.com/ToshihiroOgino/imectl"
     },
     "mason-tool-installer.nvim": {
