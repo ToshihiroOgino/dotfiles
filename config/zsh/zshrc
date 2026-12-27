@@ -19,6 +19,7 @@ if [[ -e "$HOME/.oh-my-zsh" ]]; then
   plugins=(
     git
     zsh-autosuggestions
+    zoxide
   )
   fpath=(
     $ZSH/plugins/yarn
