@@ -24,6 +24,8 @@ require("mason-tool-installer").setup({
 		"typescript-language-server",
 		"json-lsp",
 		"biome",
+		-- yaml
+		"yaml-language-server",
 		-- markdown, yaml
 		"prettier",
 		-- typst

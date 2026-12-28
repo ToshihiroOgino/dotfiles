@@ -35,6 +35,7 @@ vim.lsp.enable({
 	"bashls",
 	"taplo",
 	"jsonls",
+	"yamlls",
 	"biome", -- json, js, ts: lint and format
 	"ts_ls", -- js, ts: definitions, references, completion
 	"typos_lsp",

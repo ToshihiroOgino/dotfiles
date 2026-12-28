@@ -8,6 +8,8 @@ require("conform").setup({
 		python = { "ruff_organize_imports", "ruff_format" },
 		markdown = { "prettier" },
 		yaml = { "prettier" },
+		terraform = { "tofu_fmt" },
+		["terraform-vars"] = { "tofu_fmt" },
 		json = { "biome" },
 		jsonc = { "biome" },
 		javascript = { "biome" },
