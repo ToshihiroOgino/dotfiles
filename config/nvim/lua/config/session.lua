@@ -54,7 +54,7 @@ vim.api.nvim_create_autocmd("VimEnter", {
 	group = vim.api.nvim_create_augroup("session", { clear = true }),
 	nested = true,
 	callback = function()
-		save_enabled = vim.fn.argc() == 0
+		save_enabled = vim.fn.argc() == 0 and not vim.env.IS_REMOTE
 	end,
 })
 

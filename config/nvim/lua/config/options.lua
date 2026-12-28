@@ -1,5 +1,19 @@
 vim.g.mapleader = " "
 
+local function is_ssh()
+	if vim.env.TMUX and vim.fn.executable("tmux") == 1 then
+		local result = vim.system({ "tmux", "show-environment", "SSH_CONNECTION" }, { text = true }):wait(1000)
+		if result.code == 0 then
+			return vim.startswith(result.stdout, "SSH_CONNECTION=")
+		end
+	end
+	return vim.env.SSH_CONNECTION ~= nil
+end
+
+if is_ssh() then
+	vim.env.IS_REMOTE = "1"
+end
+
 -- vim と共通の設定は config/vim/vimrc に置く
 local vimrc = vim.fn.fnamemodify(vim.fn.resolve(vim.fn.stdpath("config")), ":h") .. "/vim/vimrc"
 if vim.fn.filereadable(vimrc) == 1 then
