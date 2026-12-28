@@ -10,7 +10,21 @@
       "Bash(git*core.hooksPath*)",
       "Bash(git push*--force*)",
       "Bash(git push* -f*)",
-      "Bash(git push* +*)"
+      "Bash(git push* +*)",
+      "Bash(*tofu*apply*)",
+      "Bash(*terraform*apply*)",
+      "Bash(*tofu*destroy*)",
+      "Bash(*terraform*destroy*)",
+      "Bash(*tofu*state rm*)",
+      "Bash(*terraform*state rm*)",
+      "Bash(*tofu*state*push*)",
+      "Bash(*terraform*state*push*)",
+      "Bash(*tofu*import*)",
+      "Bash(*terraform*import*)",
+      "Bash(*gh *repo*delete*)",
+      "Bash(*gh *pr*merge*)",
+      "Bash(*npm *publish*)",
+      "Bash(*cargo *publish*)"
     ]
   },
   "model": "opus",
