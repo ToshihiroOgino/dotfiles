@@ -42,6 +42,7 @@ packages:
   - rclone
   - ripgrep
   - rpi-imager
+  - sshfs
   - tcpdump
   - texlive-lang-japanese
   - texlive-latex-base

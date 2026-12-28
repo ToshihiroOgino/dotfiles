@@ -1,13 +1,16 @@
-repos: []
+repos:
+  - gromgit/fuse
 packages:
   - bat
   - cask:ghostty
+  - cask:macfuse
   - fd
   - gh
   - ghostscript
   - ghq
   - git
   - go
+  - gromgit/fuse/sshfs-mac
   - imagemagick
   - kotlin
   - lazygit
