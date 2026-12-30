@@ -30,9 +30,14 @@ vim.keymap.set("n", "<leader>fR", function()
 	Snacks.picker.recent()
 end, { desc = "Recent files" })
 vim.keymap.set("n", "<leader>ss", function()
+	local toc = require("config.toc")
+	if toc.supports(vim.bo.filetype) then
+		toc.open()
+		return
+	end
 	local kinds = { "Function", "Method", "Constructor" }
 	Snacks.picker.lsp_symbols({ filter = { default = kinds, lua = kinds } })
-end, { desc = "Functions in file" })
+end, { desc = "Functions or headings in file" })
 local last_oil_dir
 vim.api.nvim_create_autocmd("User", {
 	pattern = "OilEnter",

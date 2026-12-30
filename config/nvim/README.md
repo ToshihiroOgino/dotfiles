@@ -12,14 +12,14 @@ The leader key is Space.
 
 ### Find
 
-| Key          | Action                              |
-| ------------ | ----------------------------------- |
-| `<leader>ff` | files                               |
-| `<leader>/`  | grep                                |
-| `<leader>fb` | buffers                             |
-| `<leader>fr` | recent files                        |
-| `<leader>ss` | functions in the current file (LSP) |
-| `<M-i>`      | toggle gitignored files (in picker) |
+| Key          | Action                                                                 |
+| ------------ | ---------------------------------------------------------------------- |
+| `<leader>ff` | files                                                                  |
+| `<leader>/`  | grep                                                                   |
+| `<leader>fb` | buffers                                                                |
+| `<leader>fr` | recent files                                                           |
+| `<leader>ss` | functions in the current file (LSP), or headings in markdown and typst |
+| `<M-i>`      | toggle gitignored files (in picker)                                    |
 
 ### Files and git
 
